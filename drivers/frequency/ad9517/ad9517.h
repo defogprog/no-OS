@@ -283,6 +283,8 @@
 /* AD9517_REG_UPDATE_ALL_REGS Definition */
 #define AD9517_UPDATE_ALL_REGS			(1 << 0)
 
+#define AD9517_0_MIN_VCO_FREQ			2550000000
+#define AD9517_0_MAX_VCO_FREQ			2950000000
 #define AD9517_1_MIN_VCO_FREQ			2300000000
 #define AD9517_1_MAX_VCO_FREQ			2650000000
 #define AD9517_2_MIN_VCO_FREQ			2050000000
@@ -316,6 +318,7 @@ struct ad9517_platform_data {
 	int32_t vco_clk_sel;
 
 	uint8_t power_down_vco_clk;
+	uint8_t sdo_active;	// Activation of SDO pin
 	uint8_t name[16];
 };
 
@@ -328,6 +331,7 @@ struct ad9517_lvpecl_channel_spec {
 };
 
 enum ad9517_type {
+	AD9517_0 = 0x11,
 	AD9517_1 = 0x51,
 	AD9517_2 = 0x91,
 	AD9517_3 = 0x53,
@@ -338,7 +342,7 @@ enum out_diff_voltage_options {
 	LVPECL_400mV,
 	LVPECL_600mV,
 	LVPECL_780mV,
-	LVPECL_960mV,
+	LVPECL_960mV
 };
 
 /* LVDS/CMOS output channel configuration. */
@@ -360,7 +364,7 @@ enum out_lvds_current_options {
 	LVDS_1_75mA,
 	LVDS_3_5mA,
 	LVDS_5_25mA,
-	LVDS_7mA,
+	LVDS_7mA
 };
 
 struct ad9517_state {
@@ -377,18 +381,18 @@ struct ad9517_state {
 
 struct ad9517_dev {
 	/* SPI */
-	struct no_os_spi_desc	    *spi_desc;
+	struct no_os_spi_desc *spi_desc;
 	/* Device Settings */
-	struct ad9517_state ad9517_st;
-	enum ad9517_type	ad9517_type;
+	struct ad9517_state   ad9517_st;
+	enum ad9517_type      ad9517_type;
 };
 
 struct ad9517_init_param {
 	/* SPI */
-	struct no_os_spi_init_param    spi_init;
+	struct no_os_spi_init_param spi_init;
 	/* Device Settings */
-	struct ad9517_state ad9517_st;
-	enum ad9517_type	ad9517_type;
+	struct ad9517_state	    ad9517_st;
+	enum ad9517_type	    ad9517_type;
 };
 
 /*! Initializes the AD9517. */
