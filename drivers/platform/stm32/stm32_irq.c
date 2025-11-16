@@ -80,7 +80,7 @@ static int32_t irq_action_cmp(void *data1, void *data2)
 }
 
 #ifdef HAL_TIM_MODULE_ENABLED
-void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+__weak void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
 	struct event_list *ee = &_events[NO_OS_EVT_TIM_ELAPSED];
 	struct irq_action *a;
