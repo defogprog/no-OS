@@ -97,6 +97,7 @@ struct ad9517_platform_data ad9517_pdata_lpc = {
 	1600000000, // int_vco_freq
 	0, // vco_clk_sel
 	0, // power_down_vco_clk
+	0, // sdo_active
 	"ad9517-lpc" // name[16]
 };
 

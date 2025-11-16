@@ -49,11 +49,11 @@
 int32_t ad9517_setup(struct ad9517_dev **device,
 		     struct ad9517_init_param init_param)
 {
-	int32_t		    ret = 0;
-	int8_t		    index = 0;
-	uint16_t	    reg_address = 0;
-	uint32_t	    reg_value = 0;
-	struct ad9517_dev   *dev;
+	int32_t		  ret = 0;
+	int8_t		  index = 0;
+	uint16_t	  reg_address = 0;
+	uint32_t	  reg_value = 0;
+	struct ad9517_dev *dev;
 
 	static uint32_t lvepcl_out_ch[4] = {
 		AD9517_REG_LVPECL_OUT0,
@@ -74,12 +74,6 @@ int32_t ad9517_setup(struct ad9517_dev **device,
 	if (ret)
 		return ret;
 
-	ret = ad9517_read(dev, AD9517_REG_PART_ID, &reg_value);
-	if (ret)
-		return ret;
-	if (reg_value != dev->ad9517_type)
-		return -EFAULT;
-
 	/* Configure serial port for long instructions and reset the serial
 	 * interface. */
 	ret = ad9517_write(dev,
@@ -93,12 +87,21 @@ int32_t ad9517_setup(struct ad9517_dev **device,
 	/* Clear AD9517_SOFT_RESET bit to complete reset operation. */
 	ret = ad9517_write(dev,
 			   AD9517_REG_SERIAL_PORT_CONFIG,
+			   dev->ad9517_st.pdata->sdo_active * AD9517_SDO_ACTIVE |
 			   AD9517_LONG_INSTRUCTION);
 	if (ret < 0)
 		return ret;
 	ret = ad9517_update(dev);
 	if (ret < 0)
 		return ret;
+
+	/* Check Part ID */
+	ret = ad9517_read(dev, AD9517_REG_PART_ID, &reg_value);
+	if (ret < 0)
+		return ret;
+	if (reg_value != dev->ad9517_type)
+		return -EFAULT;
+
 	/* Selects the PLL reference mode. */
 	reg_value = dev->ad9517_st.pdata->diff_ref_en * AD9517_DIFF_REF |
 		    dev->ad9517_st.pdata->ref_1_power_on *
@@ -340,6 +343,11 @@ int64_t ad9517_vco_frequency(struct ad9517_dev *dev,
 	uint32_t reg_value = 0;
 
 	switch (dev->ad9517_type) {
+	case AD9517_0:
+		if ((frequency < AD9517_0_MIN_VCO_FREQ) ||
+		    (frequency > AD9517_0_MAX_VCO_FREQ))
+			return -1;
+		break;
 	case AD9517_1:
 		if ((frequency < AD9517_1_MIN_VCO_FREQ) ||
 		    (frequency > AD9517_1_MAX_VCO_FREQ))
@@ -863,7 +871,7 @@ int32_t ad9517_power_mode(struct ad9517_dev *dev, int32_t channel, int32_t mode)
 	} else {
 		if ((channel >= 4) && (channel <= 7)) {
 			lvds_cmos_channel = &dev->
-					    ad9517_st.lvds_cmos_channels[0];
+					    ad9517_st.lvds_cmos_channels[channel-4];
 			switch (channel) {
 			case 4:
 				reg_address = AD9517_REG_LVDS_CMOS_OUT4;
